@@ -35,7 +35,8 @@ Signed-By: /etc/apt/keyrings/amdrocm.asc
 APT
 
 apt-get -o APT::Update::Error-Mode=any update
-apt-get install -y \
+# DIB's ARCH is an image architecture. Let Kbuild detect the native architecture.
+env -u ARCH apt-get install -y \
     linux-firmware \
     podman \
     podman-compose \
