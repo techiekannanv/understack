@@ -15,7 +15,7 @@ The Ubuntu build definitions can select these custom elements independently.
 
 | Element | Configuration |
 | --- | --- |
-| `undercloud-rax-repositories` | The four `rax-*` definitions add the Rackspace Ubuntu mirror and Holland OBS repository for their Ubuntu version. The Rackspace keyring URL uses the filename `rackspace-ubuntu-<release>-keyring.gpg`. Set `DIB_RAX_APT_KEY_URL` in the build definition's `environment` to override it. |
+| `undercloud-rax-repositories` | The four `rax-*` definitions add the Rackspace Ubuntu mirror and Holland OBS repository after package installation. The element installs bundled signing keys without contacting either mirror. |
 | `undercloud-amdgpu` | The two `rax-amd-*` definitions add the release-specific AMD repositories and install AMDGPU 31.60 and ROCm 10.1 for `gfx950`. |
 | `undercloud-rax-ntp` | The four `rax-*` definitions install Chrony and configure the Rackspace NTP servers on Ubuntu 24.04 and 26.04. |
 

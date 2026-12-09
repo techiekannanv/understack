@@ -1,0 +1,125 @@
+#!/bin/bash
+set -euo pipefail
+
+case "${DIB_RELEASE}" in
+    noble) ubuntu_version=24.04 ;;
+    resolute) ubuntu_version=26.04 ;;
+    *) echo "Unsupported Ubuntu release: ${DIB_RELEASE}" >&2; exit 1 ;;
+esac
+
+rax_repo=https://rax.mirror.rackspace.com/ubuntu
+rax_keyring=/etc/apt/keyrings/rackspace-ubuntu.gpg
+holland_repo="https://mirror.rackspace.com/opensuse/repositories/home:/holland-backup/xUbuntu_${ubuntu_version}/"
+holland_keyring=/etc/apt/keyrings/holland-obs.gpg
+
+install -d -m 0755 /etc/apt/keyrings
+
+case "${DIB_RELEASE}" in
+    noble)
+        # rackspace-ubuntu-noble-keyring.gpg
+        base64 --decode > "${rax_keyring}" <<'KEY'
+mQINBGaIAswBEAC8NvGq0V5y8a7iydDgDhkIKODjfEuTAR0ntJgK1XJnvfVbeGt/upAKVXrjwm+2
+Qy3QRjmpvZuxHNJWeYF0hQ4uDlkshjS3DYOED9HSHMK/jL87mN3eOKCbv4zCrgvVXx50yfxpHLoX
+HurLrXU0AgDGpsoIN0mU03VD8NdPFrlroBHNqkqVP70e3i5rmR63iUvcuLzrsweYvZokC7XcCtez
+XPSgygOPsY89/k9d1/yEfc1zg+dgn2CExen93goAvQ3OoqgJqBHWo6vyKKn5uBKBvPaMEYhv4GNu
+bqrM1AmerJPXaJAbnC7PpFCPHCF4LoEqn4zH9yUS2IWhLzE1vxO33kTOZk3AMoONiszJ9jbAzC3/
+q/+J1bjms4k6HT4cDGvjYQyAYR9B8mwjeYtS7ZEuFsG/Ts5DiCJZCsoRfjqx3jfCdaMjpsXMfCUt
+skcVFKSLgT+jUT3/Xa0VxznHnJSeoeimO3apqXlqMY6kOcjb39mfLaFt+l/IeVM8SXEAGMUf3HXk
+I6NRP1BBsgHJJL6HZNjqZOqWncpfZXJDdYaM4Su4ZI1QP6H0S4pguZYqvLx6yyxL/BEuZK2YWkSi
+TrE3pc7fbT/KUzWrKICGXrSYqKg/eu4PSTYra/Nc3zKzoRSYzGsFaV/ufrWiW/iNz6hyffsZrzgi
+e9LltyaiKlKFhQARAQABtExSYWNrc3BhY2UgVWJ1bnR1IE5vYmxlIFNpZ25pbmcgS2V5IDxzZWdt
+ZW50X3N1cHBvcnRfZW5naW5lZXJzQHJhY2tzcGFjZS5jb20+iQJUBBMBCgA+FiEEEslPNkXeI6mp
+GxK5QZVNUY0ZIm0FAmaIAswCGwMFCRLMAwAFCwkIBwIGFQoJCAsCBBYCAwECHgECF4AACgkQQZVN
+UY0ZIm00sA/+MUBzX6Evm2NbzduAk7Wtfu/VtrY35/+10b5om6xxmnuzALF+to9HP7gnocKmzR+J
+khQDWEPbT9xwEUfDwC3nKaZVinuZ5xdghsKz1Yo1Lako0oltzRfjhGCxlF3vebsaIRCXVsVnnOzd
+AmowHl6Mih0QfGNrNqTps5RRCarCmkBjij7Fe2rQEEuiO5adkFIOhW1CblZZDXMW2cBCO1WYxaQO
+5ZzLZMGeeoQ/tp21stddElG6MlCFC7a96htsffTDRbG95TSNOzSHCHQHgv9mmZrlmmorPixlKZ3o
+PR7Ptzv9FuwQrrfvVOF4mxfTpoCnsx6M0Smbe/PywcYWjrIbzSV2077sggRQ1YzmKkJb22Tm4IWW
+LIj/nHH1CBCDeWkW5vDfrsGIlyvU8AU9Im242XfupplAiUBAPHUVyqYjTLnqca7ECxM49gl+gzET
+lsnK4c0vHXK7R1gGq7JVxRwboRDFMGaz++iiYgBQ7zzmOUwQT6NdTCr5Mui8ljbbJkDZKOz0ywdX
+4WpesLFxX680kWHWfrFLDwUdX2iiYG9xC06YxT9gNbpAleljPO8112gto2GfQt5eGYUxYYEaJ6sQ
+xIOLPTJ+XTD96O16VtzG5tfue9rLLvO/r4SpkWadIp+a+KxD8cRa+dAqnNJqPJOj9+StV/um2dri
+R652ADj4B2a5Ag0EZogCzAEQAK/OvwtAEb4uY9ZjZsMeZYvmwy1P0/n8hrKEfaP/sdk4pWYUkOu8
+W/X3mpPIvu6gyrOwAju48VOpowHaCTuGQWWCbhHX87irePm1yd9Th+uqZ0wjvYHT2EHLvCBWkMQj
+XRU7KBSWHNGlk23vTZKUywFFsq68k65kLPbq08YlLDRv27DaaVXtnjeoAyZYzN0dHU+/NwaCPkJ0
+8pNMTCkXePpLPH2RVVVsX4MnMmUPiQOj/ptHLKidZbKB2yAPhEuR0DvjwoA/p2HLXc9o6kevWBfr
+DRr5h1cBGpNZ3uoeb3tDP+OWP9es2l0DRV4bA4aPDmWq3IcBPxeBZfGI2k4Aq39GXuFSua2unDqJ
+YQBx7lJkmpCSuYHYIBahG6i9Z0r7g7XWNzr/VlC6hkErnp6Ded+ze5+m3/p35XQt8d44IUbd8TsX
+lptO19MSNsbh8EuNRT74RNLzHUUv6ig2NdVW28AzytvvEAFO4bmFBGT7gK3cAYdFRFCOVWhnK2Tm
+pPHqNvOetNlS3KwXHj8DqrmBqOn2BvHAvhpvlzyNXnHMEkxSCbkY0lz/kCMJFmht+SeHanV0YugO
+hL0dHshNZ20yvXhgTM4BR8oewrKVb4u1gvVpPshKRLua/u11v5DBcgiN9/DFJtDt4kmg1mJH9D24
+jS0SeuP6GBy3kCqUNlHBPDQBABEBAAGJAjwEGAEKACYWIQQSyU82Rd4jqakbErlBlU1RjRkibQUC
+ZogCzAIbDAUJEswDAAAKCRBBlU1RjRkibRfjD/kB78vBShTuVKPb749s9HDsmovQrMmMBBmwL8SV
+nIlF/t1ak46PCH243UfCIrrWhgjuLKhcQLfILvShuU5TRLclyGMINm3Hpvhcl2BdjeS7EslM1mxS
+/NRTXnJeDdLTFKdsYwWdt2v1QgvxQLVPGlN8bsDoivcgD9uUx+rEICbrJq7wjH4eggBe2BMJFt3A
+zRn+c7WJ+isORaFafRCJeVVexYznBXqf5EZF/Zg9zqaXucYwvHEc4mKrhxUyryhHBcS7pUQ/4MC8
+/FUufe4Xm0aXDrKbEH9y0yP4kIGPI2XwqrlSeP7MqZDnxhtboX7xv8tUAGJDQ5xBiFhV7xC18/Ij
+7lAdHFuLUsKIZzFRe1ORRWZHfXqVy/AcE43q5EuSwru8Ggj556de6PmYtvXiq0RthdLtMjHfKZaQ
+uIa9eNuEZFjKM+9UgJSX9mkvObKKYe7oM9Raw2o4CotbM+3NY05BWpvwb1BHXzrzwppQzMWKqm4+
+uEEgKtVgpaMWNo80MTuNcYGhN7GPyXCbeIIUEzzWFx0zDar5FDfzvw8GCAzKeFa9oWkr+XN9GDha
+gurSQFzMRPmZHUhe50fOF1zPseimmF9DYdnAYsmLNOLCl0OJw/r3TSx9Lb3VDegTcvbUnCOIlGmd
+QwPGH2WvNH+qbFECxSqbuKfrW4sOLd5fukpDlA==
+KEY
+        ;;
+    resolute)
+        # rackspace-ubuntu-resolute-keyring.gpg
+        base64 --decode > "${rax_keyring}" <<'KEY'
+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
+KEY
+        ;;
+esac
+
+# Both Holland OBS repositories publish the same signing key.
+base64 --decode > "${holland_keyring}" <<'KEY'
+mQENBFvaIXEBCADa/0P7uMSeh587g9OY9vdigk/eZduCNR3I1lXFli6tiUjP6rgyandw3iSWY5Er
+hzkfReykhMBlv7KfdBYkkdo2Vi78rtgvLxsBUWA8S7WHR/TSkZko6HP4xogJIkRjnOPlYfvEjtvg
+7YY8PQMJ6CVEflZn1dyF2hcXrtbL9hvbBk+IvRxon1m+l3vYJE+l/LcFIWXumRdc5LOXbONlv31h
+JVAXUz7HeU/Nz9IQglbgi9LRfKvpncFLoT6050juqzX7WE631Mp7nRti3vlb+DooQHga/oOh5pOS
+9z0v1H3ucBboz4UaW8HpKJa2MYRLzNl2rARS5+0/EuU75IfOuy6TABEBAAG0SGhvbWU6aG9sbGFu
+ZC1iYWNrdXAgT0JTIFByb2plY3QgPGhvbWU6aG9sbGFuZC1iYWNrdXBAYnVpbGQub3BlbnN1c2Uu
+b3JnPokBPgQTAQgAKAUCaACpeQIbAwUJEEU4CAYLCQgHAwIGFQgCCQoLBBYCAwECHgECF4AACgkQ
+cb6UiwS0dtPFtggAyX8YC+5I75zKw9UB7toOumHmPP4K4prQYD43s4PUzAsCokDufiYoFs6aEJ0q
+yLA+WGu71iBgsCBmjEFAmfazlMfYyOpKSROIEgRgE5XELlPVhYGF/dWOZ+YncdmLNGBLni483nmX
+t0hXIaS8h2Poq3T8UVk3TajigIllbm4H2V+O9rlEXB4HWGqrSMAviOsRS47pZLVO13fzlIg47V/4
+wgnVm56vhgHYMJT6pl9HdEPFr479pPsNwiVf31d1PZ96t1Ja61/cq9PhAV/DWS3i963aWwsUcN+f
+ljz29JiMhWnA9QkPLWhm0wa4Le9w85GBDOE7SC1mHze4VtTVGIyEmIhGBBMRAgAGBQJb2iFxAAoJ
+EDswEbdrnWUjXYoAn3YeBtGwODylFpwiuFnhkyuOMqA9AKCnlW7LQaVEMTdvl2kAhGPSUsnWoA==
+KEY
+chmod 0644 "${rax_keyring}" "${holland_keyring}"
+
+# Configure the private repositories after the build's package installs.
+printf 'deb [arch=amd64 signed-by=%s] %s %s main\n' \
+    "${rax_keyring}" "${rax_repo}" "${DIB_RELEASE}" > /etc/apt/sources.list.d/rax-mirror.list
+printf 'deb [arch=amd64 signed-by=%s] %s ./\n' \
+    "${holland_keyring}" "${holland_repo}" > /etc/apt/sources.list.d/holland-obs.list
