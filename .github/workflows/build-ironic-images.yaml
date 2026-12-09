@@ -73,6 +73,8 @@ jobs:
   build-tenant-images:
     # Diskimage Builder relies on sudo -E to preserve variables such as ARCH.
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     needs: [discover, build-esp-image]
     defaults:
       run:
