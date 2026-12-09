@@ -1,0 +1,16 @@
+- imagename: rax-amd-ubuntu-resolute
+  environment:
+    DISTRO_NAME: 'ubuntu'
+    DIB_RELEASE: 'resolute'
+  elements:
+  - ubuntu
+  - grub2
+  - block-device-efi
+  - baremetal
+  - bootloader
+  - package-installs
+  - undercloud-efi-boot-fix
+  - undercloud-rax-repositories
+  - undercloud-rax-ntp
+  - undercloud-dracut-drivers
+  - undercloud-amdgpu

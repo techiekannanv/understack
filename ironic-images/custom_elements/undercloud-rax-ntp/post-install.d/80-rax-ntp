@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+
+servers=(
+    time.lon.rackspace.com
+    time.dfw3.rackspace.com
+    time.iad1.rackspace.com
+    time.ord1.rackspace.com
+    time.syd2.rackspace.com
+    time.hkg1.rackspace.com
+)
+
+install -d -m 0755 /etc/chrony/sources.d
+printf 'server %s iburst\n' "${servers[@]}" > /etc/chrony/sources.d/rackspace.sources

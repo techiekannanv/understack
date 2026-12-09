@@ -1,0 +1,54 @@
+#!/bin/bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+case "${DIB_RELEASE}" in
+    noble) rocm_release=ubuntu2404 ;;
+    resolute) rocm_release=ubuntu2604 ;;
+    *) echo "Unsupported AMDGPU Ubuntu release: ${DIB_RELEASE}" >&2; exit 1 ;;
+esac
+
+apt-get update
+apt-get install -y ca-certificates wget linux-generic
+
+install -d -m 0755 /etc/apt/keyrings
+wget -qO /etc/apt/keyrings/rocm.asc https://repo.radeon.com/rocm/rocm.gpg.key
+wget -qO /etc/apt/keyrings/amdrocm.asc https://stable.repo.amd.com/rocm/gpg/packages.gpg
+chmod 0644 /etc/apt/keyrings/{rocm,amdrocm}.asc
+
+cat > /etc/apt/sources.list.d/amdgpu.sources <<APT
+Types: deb
+URIs: https://repo.radeon.com/amdgpu/31.60/ubuntu
+Suites: ${DIB_RELEASE}
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/rocm.asc
+APT
+
+cat > /etc/apt/sources.list.d/amdrocm.sources <<APT
+Types: deb
+URIs: https://stable.repo.amd.com/rocm/core/packages/${rocm_release}/
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/amdrocm.asc
+APT
+
+apt-get -o APT::Update::Error-Mode=any update
+apt-get install -y \
+    linux-firmware \
+    podman \
+    podman-compose \
+    python3-setuptools \
+    python3-wheel \
+    amdrocm10.1-gfx950 \
+    amdgpu-dkms
+
+# The build chroot sees the runner's kernel via uname. Check the image kernel.
+kernel_image=$(readlink -e /boot/vmlinuz || readlink -e /vmlinuz)
+kernel_version=${kernel_image##*/vmlinuz-}
+status=$(dkms status -m amdgpu -k "${kernel_version}")
+if ! grep -q ': installed' <<< "${status}"; then
+    echo "AMDGPU DKMS module is missing for image kernel ${kernel_version}" >&2
+    exit 1
+fi

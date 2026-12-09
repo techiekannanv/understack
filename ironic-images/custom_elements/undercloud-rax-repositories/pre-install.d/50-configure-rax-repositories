@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+case "${DIB_RELEASE}" in
+    noble) ubuntu_version=24.04 ;;
+    resolute) ubuntu_version=26.04 ;;
+    *) echo "Unsupported Ubuntu release: ${DIB_RELEASE}" >&2; exit 1 ;;
+esac
+
+rax_repo=https://rax.mirror.rackspace.com/ubuntu
+rax_key_url=${DIB_RAX_APT_KEY_URL:-${rax_repo}/rackspace-ubuntu-${DIB_RELEASE}-keyring.gpg}
+rax_keyring=/etc/apt/keyrings/rackspace-ubuntu.gpg
+holland_repo="https://mirror.rackspace.com/opensuse/repositories/home:/holland-backup/xUbuntu_${ubuntu_version}/"
+holland_keyring=/etc/apt/keyrings/holland-obs.gpg
+
+apt-get update
+apt-get install -y ca-certificates gnupg wget
+install -d -m 0755 /etc/apt/keyrings
+wget -qO- "${rax_key_url}" | gpg --batch --yes --dearmor -o "${rax_keyring}"
+wget -qO- "${holland_repo}Release.key" | gpg --batch --yes --dearmor -o "${holland_keyring}"
+chmod 0644 "${rax_keyring}" "${holland_keyring}"
+
+printf 'deb [arch=amd64 signed-by=%s] %s %s main\n' \
+    "${rax_keyring}" "${rax_repo}" "${DIB_RELEASE}" > /etc/apt/sources.list.d/rax-mirror.list
+printf 'deb [arch=amd64 signed-by=%s] %s ./\n' \
+    "${holland_keyring}" "${holland_repo}" > /etc/apt/sources.list.d/holland-obs.list
+apt-get -o APT::Update::Error-Mode=any update
