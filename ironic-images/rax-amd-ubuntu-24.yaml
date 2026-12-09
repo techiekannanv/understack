@@ -2,6 +2,8 @@
   environment:
     DISTRO_NAME: 'ubuntu'
     DIB_RELEASE: 'noble'
+    # ROCm and DKMS can exceed the default RAM-backed build filesystem.
+    DIB_NO_TMPFS: '1'
   elements:
   - ubuntu
   - grub2
