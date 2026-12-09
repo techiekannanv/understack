@@ -19,6 +19,14 @@ The Ubuntu build definitions can select these custom elements independently.
 | `undercloud-amdgpu` | The two `rax-amd-*` definitions add the release-specific AMD repositories and install AMDGPU 31.60 and ROCm 10.1 for `gfx950`. |
 | `undercloud-rax-ntp` | The four `rax-*` definitions install Chrony and configure the Rackspace NTP servers on Ubuntu 24.04 and 26.04. |
 
+GitHub Releases require each asset to be under 2 GiB. The workflow publishes larger QCOW2 images as numbered parts and includes a SHA-256 checksum for the complete image. Download all parts and the checksum from the same release into one directory, then join and verify them before use.
+
+```bash
+image=rax-amd-ubuntu-resolute.qcow2
+cat "$image".part-[0-9][0-9][0-9] > "$image"
+sha256sum --check "$image.sha256"
+```
+
 ## Ironic ESP image build
 
 The ESP image build process is in github actions: `.github/workflows/build-ironic-images.yaml`

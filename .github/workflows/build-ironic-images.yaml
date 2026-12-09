@@ -6,11 +6,13 @@ on:
   pull_request:
     paths:
       - 'ironic-images/**'
+      - '.github/workflows/build-ironic-images.yaml'
   push:
     branches:
       - main
     paths:
       - 'ironic-images/**'
+      - '.github/workflows/build-ironic-images.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -111,7 +113,7 @@ jobs:
         run: |
           diskimage-builder ${{ matrix.yaml-file }}
           mkdir -p upload
-          find . -maxdepth 1 -type f \( -name '*.qcow2' -o -name '*.kernel' -o -name '*.initramfs' \) -exec cp {} upload/ \;
+          find . -maxdepth 1 -type f \( -name '*.qcow2' -o -name '*.kernel' -o -name '*.initramfs' \) -exec mv -t upload/ {} +
         env:
           ELEMENTS_PATH: "${{ env.distro == 'ipa-debian' && format('{0}/share/ironic-python-agent-builder/dib:{1}/ironic-images/custom_elements', env.pythonLocation, github.workspace) || format('{0}/ironic-images/custom_elements', github.workspace) }}"
 
@@ -135,6 +137,18 @@ jobs:
           path: ironic-images/upload/*
           if-no-files-found: error
           retention-days: 7
+
+      - name: Split oversized release images
+        if: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          shopt -s nullglob
+          for image in upload/*.qcow2; do
+            if (( $(stat -c %s "$image") >= 2147483648 )); then
+              (cd upload && sha256sum "${image##*/}") > "$image.sha256"
+              split --bytes=2000M --numeric-suffixes=0 --suffix-length=3 "$image" "$image.part-"
+              rm -- "$image"
+            fi
+          done
 
       - name: Publish Release
         id: create_release
