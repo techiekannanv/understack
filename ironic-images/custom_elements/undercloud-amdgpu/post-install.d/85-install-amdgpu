@@ -44,10 +44,17 @@ apt-get install -y \
     amdrocm10.1-gfx950 \
     amdgpu-dkms || {
     apt_status=$?
-    for build_log in /var/lib/dkms/amdgpu/*/build/make.log; do
+    shopt -s globstar
+    for build_log in /var/lib/dkms/amdgpu/*/build/make.log \
+        /var/lib/dkms/amdgpu/*/build/**/config.log; do
         if [[ -r "${build_log}" ]]; then
             printf '\nAMD GPU DKMS build log (%s)\n' "${build_log}" >&2
-            tail -n 200 "${build_log}" >&2 || true
+            if [[ "${build_log##*/}" == config.log ]]; then
+                # The failed probe precedes the configure variable dump.
+                sed '/^## Cache variables\. ##/,$d' "${build_log}" | tail -n 200 >&2 || true
+            else
+                tail -n 200 "${build_log}" >&2 || true
+            fi
         fi
     done
     exit "${apt_status}"
