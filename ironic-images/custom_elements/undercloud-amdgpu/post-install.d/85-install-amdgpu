@@ -42,7 +42,16 @@ apt-get install -y \
     python3-setuptools \
     python3-wheel \
     amdrocm10.1-gfx950 \
-    amdgpu-dkms
+    amdgpu-dkms || {
+    apt_status=$?
+    for build_log in /var/lib/dkms/amdgpu/*/build/make.log; do
+        if [[ -r "${build_log}" ]]; then
+            printf '\nAMD GPU DKMS build log (%s)\n' "${build_log}" >&2
+            tail -n 200 "${build_log}" >&2 || true
+        fi
+    done
+    exit "${apt_status}"
+}
 
 # The build chroot sees the runner's kernel via uname. Check the image kernel.
 kernel_image=$(readlink -e /boot/vmlinuz || readlink -e /vmlinuz)
